@@ -1,0 +1,92 @@
+# docker/Dockerfile.daemon
+# =============================================================================
+# Headless SOC daemon — autonomous orchestrator, no HTTP frontend
+#
+# Final image runs:  python services/daemon/main.py
+# Exposes ports:
+#   8081  webhook receiver  (DAEMON_WEBHOOK_PORT)
+#   9090  Prometheus metrics (DAEMON_METRICS_PORT)
+#   9091  health / status   (DAEMON_HEALTH_PORT)
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Stage 1: install Python dependencies
+# ---------------------------------------------------------------------------
+# The Python version comes from .python-version, the repo's single pin. The
+# default below only applies to a bare `docker build` with no --build-arg; every
+# path that ships an image (docker-compose.yml, release.yml) passes the value
+# read from that file, so the images cannot drift from the venv and CI.
+ARG PYTHON_VERSION=3.12
+FROM python:${PYTHON_VERSION}-slim AS python-deps
+
+WORKDIR /install
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential \
+      libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.lock .
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --timeout 120 --retries 10 --prefix=/install/deps -r requirements.lock
+
+# ---------------------------------------------------------------------------
+# Stage 2: runtime image
+# ---------------------------------------------------------------------------
+FROM python:${PYTHON_VERSION}-slim AS runtime
+
+ARG CORREL8_VERSION=
+LABEL org.opencontainers.image.title="Correl8 Daemon" \
+      org.opencontainers.image.description="Correl8 background ingestion and scheduling daemon" \
+      org.opencontainers.image.vendor="Correl8" \
+      org.opencontainers.image.url="https://correl8.co" \
+      org.opencontainers.image.version="${CORREL8_VERSION}"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      libpq5 \
+      curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd -g 1000 correl8 && useradd -u 1000 -g 1000 -d /home/correl8 -m -s /sbin/nologin correl8
+
+WORKDIR /app
+
+COPY --from=python-deps /install/deps /usr/local
+
+# Daemon-specific source
+COPY --chown=correl8:correl8 core/        ./core/
+COPY --chown=correl8:correl8 services/    ./services/
+COPY --chown=correl8:correl8 tools/       ./tools/
+# Schema init SQL: source moved to infra/database/init (R6). Keep the in-image
+# path /app/database/init stable so desktop packaging (`docker cp
+# <cid>:/app/database/init`) and the initdb mount are unaffected.
+COPY --chown=correl8:correl8 infra/database/init/ ./database/init/
+COPY --chown=correl8:correl8 data/        ./data/
+COPY --chown=correl8:correl8 VERSION      ./VERSION
+COPY --chown=correl8:correl8 setup.cfg    ./setup.cfg
+# Declared intent. .dockerignore excludes *.md except this file.
+COPY --chown=correl8:correl8 INTENT.md    ./INTENT.md
+# The MCP catalog: the daemon starts servers in the MCP runner by these names.
+COPY --chown=correl8:correl8 mcp-config.json ./mcp-config.json
+
+# Persistent investigation artifacts (mount a PVC here in K8s) and user home state
+RUN mkdir -p /app/data/investigations /home/correl8/.correl8 /home/correl8/security-detections \
+    && chown -R correl8:correl8 /app/data /home/correl8
+
+RUN if [ -n "${CORREL8_VERSION}" ]; then echo "${CORREL8_VERSION}" > /app/VERSION; fi
+
+USER correl8
+
+ENV HOME=/home/correl8 \
+    PYTHONPATH=/app \
+    PYTHONUNBUFFERED=1 \
+    DAEMON_WEBHOOK_PORT=8081 \
+    DAEMON_METRICS_PORT=9090 \
+    DAEMON_HEALTH_PORT=9091
+
+EXPOSE 8081 9090 9091
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD curl -fsS http://localhost:9091/health || exit 1
+
+CMD ["python", "services/daemon/main.py"]
