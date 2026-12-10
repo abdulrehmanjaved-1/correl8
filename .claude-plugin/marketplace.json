@@ -1,0 +1,19 @@
+{
+  "name": "correl8",
+  "owner": {
+    "name": "Correl8",
+    "email": "info@correl8.co"
+  },
+  "metadata": {
+    "description": "The Claude Code client for Correl8: your SOC, run by agents, governed by you."
+  },
+  "plugins": [
+    {
+      "name": "correl8",
+      "source": "./clients/claude-code",
+      "description": "Work your team's Correl8 from Claude Code: investigations and hunts that run in your own SOC, shared with colleagues, and custom agents built from the session.",
+      "license": "Apache-2.0",
+      "homepage": "https://correl8.co"
+    }
+  ]
+}

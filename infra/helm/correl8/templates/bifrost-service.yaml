@@ -1,0 +1,17 @@
+{{- if .Values.bifrost.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "correl8.bifrost.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "correl8.componentLabels" (dict "context" . "component" "bifrost") | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: {{ .Values.bifrost.service.port }}
+      targetPort: http
+  selector:
+    {{- include "correl8.componentSelectorLabels" (dict "context" . "component" "bifrost") | nindent 4 }}
+{{- end }}

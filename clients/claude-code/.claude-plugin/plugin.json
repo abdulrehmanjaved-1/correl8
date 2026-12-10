@@ -1,0 +1,48 @@
+{
+  "name": "correl8",
+  "displayName": "Correl8",
+  "version": "1.0.0",
+  "description": "Work your team's Correl8, the agentic SOC that runs on the SIEM you already have, from Claude Code. Start investigations and hunts that run in Correl8, build custom agents from the session, share cases, hunts and verdicts with colleagues, and begin each run from what the team already concluded. Your roles, autonomy tiers, approvals and audit trail apply to each call.",
+  "author": {
+    "name": "Correl8",
+    "email": "info@correl8.co",
+    "url": "https://correl8.co"
+  },
+  "homepage": "https://correl8.co",
+  "license": "Apache-2.0",
+  "privacyPolicyUrl": "https://correl8.co/privacy/",
+  "termsOfServiceUrl": "https://correl8.co/terms/",
+  "documentationUrl": "https://correl8.co",
+  "supportUrl": "https://correl8.co",
+  "keywords": [
+    "security",
+    "soc",
+    "mcp",
+    "incident-response",
+    "threat-hunting"
+  ],
+  "mcpServers": {
+    "correl8": {
+      "type": "http",
+      "url": "${user_config.correl8_url}/mcp",
+      "headers": {
+        "Authorization": "Bearer ${user_config.credential}"
+      }
+    }
+  },
+  "userConfig": {
+    "correl8_url": {
+      "type": "string",
+      "title": "Correl8 address",
+      "description": "Base URL of your Correl8 backend, without /mcp (for example http://localhost:6987).",
+      "required": true
+    },
+    "credential": {
+      "type": "string",
+      "title": "Correl8 MCP credential",
+      "description": "A personal API token minted in Settings or with python -m core.auth.mcp_token <username>. To sign in with OAuth instead, add Correl8 with claude mcp add (see the plugin README).",
+      "required": true,
+      "sensitive": true
+    }
+  }
+}

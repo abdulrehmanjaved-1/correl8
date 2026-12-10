@@ -1,0 +1,40 @@
+apiVersion: v2
+name: correl8
+description: Correl8 — AI-native Security Operations Center
+type: application
+version: 1.0.0
+appVersion: 1.0.0
+kubeVersion: '>=1.25.0-0'
+home: https://correl8.co
+maintainers:
+  - name: Correl8
+    url: https://correl8.co
+keywords:
+  - security
+  - soc
+  - siem
+  - ai
+  - claude
+  - anthropic
+  - mcp
+icon: https://correl8.co/logo.png
+annotations:
+  artifacthub.io/category: security
+  artifacthub.io/license: Apache-2.0
+dependencies:
+  - name: postgresql
+    version: 16.2.2
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.bitnami.enabled
+    import-values:
+      - child: auth
+        parent: postgresql.bitnami.auth
+  - name: redis
+    version: 20.3.0
+    repository: https://charts.bitnami.com/bitnami
+    condition: redis.bitnami.enabled
+  - name: opentelemetry-collector
+    version: 0.184.1
+    repository: https://open-telemetry.github.io/opentelemetry-helm-charts
+    condition: otelCollector.enabled
+    alias: otelCollector

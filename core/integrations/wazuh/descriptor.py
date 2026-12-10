@@ -1,0 +1,37 @@
+"""Wazuh integration descriptor — source of truth for its registry entries.
+
+The manager's server API, plus an optional indexer credential (#5915) used for
+one read only: the vulnerability state index (``wazuh-states-vulnerabilities-*``)
+the Known-exploited vulnerabilities report module reads, since Wazuh 4.8 moved
+vulnerability state off the manager API. ``verify_ssl`` and ``ca_cert_path``
+apply to both. Alerts still come off the indexer through the Elastic or
+OpenSearch integration, not this one.
+"""
+
+from core.integrations._base.descriptor import (
+    IntegrationDescriptor,
+    IntegrationField,
+    register_descriptor,
+)
+
+WAZUH_REQUIRED = ("api_url", "username", "password")
+WAZUH_INDEXER = ("indexer_url", "indexer_username", "indexer_password")
+
+WAZUH = register_descriptor(
+    IntegrationDescriptor(
+        id="wazuh",
+        category="SIEM",
+        mcp_server_names=("wazuh",),
+        fields=(
+            IntegrationField("api_url"),
+            IntegrationField("username"),
+            IntegrationField("password", secret=True),
+            # Unset verifies: skipping it sends the API password to whoever answers.
+            IntegrationField("verify_ssl", value_type="bool", default=True),
+            IntegrationField("ca_cert_path"),
+            IntegrationField("indexer_url"),
+            IntegrationField("indexer_username"),
+            IntegrationField("indexer_password", secret=True),
+        ),
+    )
+)
