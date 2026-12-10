@@ -1,0 +1,6 @@
+# Values `ct lint` renders the chart with (it reads ci/*-values.yaml). The chart
+# defaults plus the one value it refuses to render without.
+secrets:
+  postgresPassword: test-password
+  correl8AppPassword: test-app-password
+  correl8AgentPassword: test-agent-password

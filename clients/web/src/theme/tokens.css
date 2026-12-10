@@ -1,0 +1,124 @@
+/* Correl8 Console · design tokens (brand palette from correl8.co).
+   Apply .vg-dark (default) or .vg-light on the root. */
+.vg-dark {
+  --bg0: #0A1322; /* night — page background */
+  --bg1: #0F1B30; /* night-2 — header, cards on page */
+  --bg2: #16253F; /* night-3 — panels, rows, inputs */
+  --bg3: #1C2D4B; /* hover, selected row */
+  --bg4: #22334F; /* track backgrounds (bars), strong hover */
+  --ln0: #1A2A45; /* hairline dividers */
+  --ln1: #22334F; /* line-dark — card and input borders */
+  --ln2: #34496B; /* button borders, scrollbar */
+  --tx0: #F4F7FB; /* primary text */
+  --tx1: #C9D4E3; /* secondary text */
+  --tx2: #A3B3CB; /* mist — muted text, labels */
+  --tx3: #8294AE; /* placeholder, tertiary */
+  --ac: #F26A21; /* ember — links, primary buttons, active tab */
+  --ac-hover: #FF8745;
+  --ac-bg: rgba(242,106,33,0.13); /* accent tint background */
+  --ac-ln: rgba(242,106,33,0.45); /* accent tint border */
+  --ac-tx: #0A1322; /* text on accent */
+  --good: #34C77B;
+  --good-bg: rgba(52,199,123,0.11);
+  --good-ln: rgba(52,199,123,0.40);
+  --fair: #F5B83D;
+  --fair-bg: rgba(245,184,61,0.11);
+  --fair-ln: rgba(245,184,61,0.40);
+  --poor: #F0556A; /* poor level, Needs you, destructive */
+  --poor-bg: rgba(240,85,106,0.12);
+  --poor-ln: rgba(240,85,106,0.45);
+  --sev-crit: #F0556A;
+  --sev-high: #FF9A52;
+  --sev-med: #F5B83D;
+  --sev-low: #5AA9FF;
+  --sev-none: #8294AE;
+  --info: #5AA9FF;
+  --vio: #A78BFA; /* human contribution, Tell mode, parsed actions */
+  --vio-bg: rgba(167,139,250,0.13);
+  --scrim: rgba(4,9,17,0.66);
+  --shadow: rgba(2,6,14,0.6);
+  --spot: rgba(4,9,17,0.7);
+  --c8-ember: #F26A21;
+  --c8-night: #0A1322;
+  --c8-mist: #A3B3CB;
+}
+.vg-light {
+  --bg0: #EDF1F6; /* fog — page background */
+  --bg1: #FFFFFF;
+  --bg2: #F6F8FB;
+  --bg3: #E7ECF3;
+  --bg4: #DCE3EC;
+  --ln0: #E2E8F0;
+  --ln1: #D3DBE6; /* line-light */
+  --ln2: #B4C1D2;
+  --tx0: #0E1A2E; /* ink */
+  --tx1: #33445E;
+  --tx2: #51627A; /* ink-2 */
+  --tx3: #66778F;
+  --ac: #C9520F; /* ember, deepened for text contrast on white */
+  --ac-hover: #E05F19;
+  --ac-bg: rgba(242,106,33,0.10);
+  --ac-ln: rgba(201,82,15,0.40);
+  --ac-tx: #FFFFFF;
+  --good: #1B8A52;
+  --good-bg: rgba(27,138,82,0.09);
+  --good-ln: rgba(27,138,82,0.35);
+  --fair: #8F5E00;
+  --fair-bg: rgba(245,184,61,0.16);
+  --fair-ln: rgba(143,94,0,0.35);
+  --poor: #C42B42;
+  --poor-bg: rgba(196,43,66,0.08);
+  --poor-ln: rgba(196,43,66,0.35);
+  --sev-crit: #C42B42;
+  --sev-high: #B4470C;
+  --sev-med: #8F5E00;
+  --sev-low: #1F64C8;
+  --sev-none: #66778F;
+  --info: #1F64C8;
+  --vio: #6D3FD9;
+  --vio-bg: rgba(109,63,217,0.09);
+  --scrim: rgba(14,26,46,0.38);
+  --shadow: rgba(14,26,46,0.16);
+  --spot: rgba(14,26,46,0.55);
+  --c8-ember: #F26A21;
+  --c8-night: #0A1322;
+  --c8-mist: #51627A;
+}
+
+:root {
+  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Archivo Variable', 'Archivo', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --radius-pill-sm: 8px;
+  --radius-button: 10px;
+  --radius-card-inner: 10px;
+  --radius-card: 16px;
+  --radius-panel: 16px;
+  --radius-hero: 24px;
+  --radius-round: 999px;
+  --size-button-sm: 28px;
+  --size-button: 36px;
+  --size-tab: 38px;
+  --size-state-pill: 22px;
+  --size-header-row: 52px;
+  --size-nav-row: 46px;
+  --size-search: 38px;
+  --page-max: 1280px;
+  --text-max: 75ch;
+  --col-main-min: 200px;
+}
+
+/* Headings use the display face */
+.soc-console :is(h1, h2, h3) {
+  font-family: var(--font-display);
+}
+
+/* Motion */
+@keyframes vg-rise{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes vg-fade{from{opacity:0}to{opacity:1}}
+@keyframes vg-slide-in{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes vg-fuse{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes vg-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes vg-breathe{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes vg-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
