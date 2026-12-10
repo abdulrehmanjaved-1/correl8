@@ -1,0 +1,17 @@
+{{- if and .Values.redis.enabled (not .Values.redis.bitnami.enabled) }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "correl8.redis.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "correl8.componentLabels" (dict "context" . "component" "redis") | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: redis
+      port: {{ .Values.redis.service.port }}
+      targetPort: redis
+  selector:
+    {{- include "correl8.componentSelectorLabels" (dict "context" . "component" "redis") | nindent 4 }}
+{{- end }}

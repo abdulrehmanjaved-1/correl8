@@ -1,0 +1,146 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+    <title>Starting Correl8</title>
+    <style>
+      /* Correl8 palette: night #0A1322 / #0F1B30 / #16253F, line #22334F,
+         text #F4F7FB, mist #A3B3CB, ember accent #F26A21, ok #34C77B, bad #F0556A.
+         System fonts here: the splash loads before the bundled web fonts. */
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; height: 100vh; display: flex; flex-direction: column;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #0A1322; color: #F4F7FB; padding: 26px 30px; user-select: none;
+      }
+      h1 { font-size: 17px; font-weight: 600; margin: 0 0 2px; letter-spacing: -0.01em; }
+      .sub { font-size: 12px; color: #A3B3CB; margin-bottom: 18px; }
+      ul { list-style: none; margin: 0; padding: 0; flex: 1; }
+      li { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 4px 0; color: #A3B3CB; }
+      .dot { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 auto; border: 2px solid #22334F; }
+      li.start .dot { border-color: #F26A21; border-top-color: transparent; animation: spin 0.7s linear infinite; }
+      li.ok .dot { background: #34C77B; border-color: #34C77B; }
+      li.fail .dot { background: #F0556A; border-color: #F0556A; }
+      li.ok, li.start { color: #F4F7FB; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .log { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px;
+        color: #8294AE; height: 54px; overflow: hidden; white-space: pre-wrap;
+        border-top: 1px solid #16253F; padding-top: 8px; margin-top: 8px; }
+      .err { color: #F0556A; }
+      .acts { display: none; gap: 8px; margin-top: 10px; }
+      button { background: #F26A21; border: 0; color: #0A1322; font-weight: 600;
+        padding: 7px 14px; border-radius: 10px; cursor: pointer; }
+      button.ghost { background: transparent; color: #A3B3CB; border: 1px solid #22334F; }
+      button:disabled { opacity: 0.45; cursor: default; }
+      /* Shown in place of the step list when no restore point could be taken. */
+      .ack { display: none; flex: 1; flex-direction: column; gap: 8px; min-height: 0; }
+      .report { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; color: #F4F7FB;
+        background: #0F1B30; border: 1px solid #22334F; border-radius: 6px; padding: 7px 9px;
+        max-height: 96px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+      .ack p { margin: 0; font-size: 12px; color: #A3B3CB; line-height: 1.4; }
+      .ack label { font-size: 12px; color: #F4F7FB; }
+      textarea { width: 100%; resize: none; height: 52px; font: inherit; font-size: 12px; color: #F4F7FB;
+        background: #0A1322; border: 1px solid #22334F; border-radius: 6px; padding: 6px 8px; user-select: text; }
+      textarea:focus { outline: none; border-color: #F26A21; }
+    </style>
+  </head>
+  <body>
+    <h1 aria-label="Correl8">correl<b style="color:#F26A21">8</b></h1>
+    <div class="sub" id="sub">Starting the security operations stack…</div>
+    <ul id="steps"></ul>
+    <div class="ack" id="ack">
+      <div class="report" id="ack-report"></div>
+      <p id="ack-note"></p>
+      <label for="ack-reason">Reason for starting without a restore point</label>
+      <textarea id="ack-reason" maxlength="500"></textarea>
+      <div class="acts" style="display: flex; margin-top: 0">
+        <button id="ack-go" disabled>Start without a restore point</button>
+        <button id="ack-retry" class="ghost">Retry</button>
+        <button id="ack-quit" class="ghost">Quit</button>
+      </div>
+    </div>
+    <div class="log" id="log"></div>
+    <div class="acts">
+      <button id="retry">Retry</button>
+      <button id="quit" class="ghost">Quit</button>
+    </div>
+    <script>
+      const LABELS = {
+        python: "Locating Python", env: "Loading configuration",
+        venv: "Creating virtual environment", deps: "Installing Python dependencies",
+        "frontend-deps": "Installing UI dependencies", "frontend-build": "Building the UI",
+        docker: "Starting Docker", services: "Starting services (postgres, redis, bifrost, ollama)",
+        images: "Preparing Correl8 (first run only)",
+        frontend: "Checking the UI build", schema: "Preparing the database",
+        backend: "Starting the backend", setup: "Setup complete", up: "Ready",
+        restore: "Restoring the pre-upgrade point",
+      };
+      const stepsEl = document.getElementById("steps");
+      const logEl = document.getElementById("log");
+      const rows = {};
+      function row(phase) {
+        if (rows[phase]) return rows[phase];
+        const li = document.createElement("li");
+        li.innerHTML = '<span class="dot"></span><span></span>';
+        li.querySelector("span:last-child").textContent = LABELS[phase] || phase;
+        stepsEl.appendChild(li);
+        rows[phase] = li;
+        return li;
+      }
+      window.correl8.onStep(({ phase, status }) => {
+        if (phase === "up" || phase === "setup") { if (status === "done") return; }
+        const li = row(phase);
+        li.className = status;
+      });
+      window.correl8.onLog((line) => { logEl.textContent = line; });
+      // No restore point could be taken. The reason is kept for this version
+      // only; the main process retries the launch with it.
+      window.correl8.onAck(({ report, version }) => {
+        const ack = document.getElementById("ack");
+        const reason = document.getElementById("ack-reason");
+        const go = document.getElementById("ack-go");
+        document.getElementById("sub").innerHTML =
+          '<span class="err">No restore point could be taken, so the upgrade did not start.</span>';
+        document.getElementById("ack-report").textContent = report;
+        document.getElementById("ack-note").textContent =
+          "Starting anyway upgrades without a way back. The reason is recorded and " +
+          "remembered for Correl8 " + version + " only.";
+        stepsEl.style.display = "none";
+        logEl.style.display = "none";
+        document.querySelector("body > .acts").style.display = "none";
+        ack.style.display = "flex";
+        reason.oninput = () => { go.disabled = !reason.value.trim(); };
+        reason.focus();
+        const leave = () => {
+          ack.style.display = "none";
+          stepsEl.style.display = "";
+          logEl.style.display = "";
+          document.getElementById("sub").textContent = "Retrying…";
+        };
+        go.onclick = () => { leave(); window.correl8.acknowledge(reason.value); };
+        // A transient failure (a held backup lock, a database blip) needs no reason.
+        document.getElementById("ack-retry").onclick = () => { leave(); window.correl8.retry(); };
+        document.getElementById("ack-quit").onclick = () => window.correl8.quit();
+      });
+      window.correl8.onError((msg) => {
+        // Text, not markup: messages carry exception and container output.
+        const err = document.createElement("span");
+        err.className = "err";
+        err.textContent = msg;
+        document.getElementById("sub").replaceChildren(err);
+        const acts = document.querySelector("body > .acts");
+        acts.style.display = "flex";
+        document.getElementById("retry").onclick = () => {
+          acts.style.display = "none";
+          document.getElementById("sub").textContent = "Retrying…";
+          window.correl8.retry();
+        };
+        // The splash is frameless and the tray may be unavailable (Linux), so
+        // this is the only guaranteed way out of a failed start.
+        document.getElementById("quit").onclick = () => window.correl8.quit();
+      });
+    </script>
+  </body>
+</html>
